@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zalgo text generator</title>
+<meta name="claude:search" content="A Zalgo text generator: type normal words and get glitchy, cursed, corrupted text to copy and paste. Set the strength, choose marks above, through or below the letters, reroll, and fit the result to an X post, Discord message or Instagram bio. Looks like a two-panel newspaper comic where a cat is taken over by black ink. Also known as a glitch text, creepy text or cursed text maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap">
+<style>
+:root{--ink:#111;--yellow:#ffd21f;--blue:#4db8ea;--red:#e2342b;--paper:#fff;--k:.5}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--yellow);color:var(--ink);font:700 17px/1.45 "Comic Neue","Comic Sans MS","Chalkboard SE",cursive,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,2.6vw,32px) max(16px,calc((100vw - 1240px)/2),3vw)}
+h1{font:400 clamp(34px,5vw,50px)/1.05 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:0}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin-bottom:16px}
+header p{margin:0}
+
+/* comic strip */
+.strip{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+.panel{position:relative;display:flex;flex-direction:column;min-height:440px;padding:20px;border:4px solid var(--ink);overflow:clip;isolation:isolate}
+.calm{background:radial-gradient(circle,#7fd0f4 2.6px,transparent 3px) 0 0/14px 14px,var(--blue)}
+.doom{background:radial-gradient(circle,#c01f18 2.6px,transparent 3px) 0 0/14px 14px,var(--red)}
+.balloon{position:relative;flex:1;display:flex;background:var(--paper);border:4px solid var(--ink);border-radius:34px}
+.balloon::after{content:"";position:absolute;left:96px;bottom:-19px;width:30px;height:30px;background:var(--paper);border:solid var(--ink);border-width:0 4px 4px 0;transform:skewY(28deg) rotate(38deg)}
+.foot{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;height:176px;margin-bottom:-20px;padding-bottom:20px}
+.cat{flex:0 1 190px;height:172px;margin-bottom:-20px;overflow:visible}
+.acts{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+#text{flex:1;width:100%;min-height:150px;padding:20px 24px;border:0;border-radius:30px;background:none;color:inherit;font:700 24px/1.4 "Comic Neue","Comic Sans MS","Chalkboard SE",cursive,sans-serif;resize:none;position:relative;z-index:1}
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#ink path{transform:scale(var(--k));transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.doom .cat .drip{transform:scaleY(var(--k));transition:transform .35s}
+#out{position:relative;z-index:1;flex:1;align-self:center;padding:26px 24px;text-align:center;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:400;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#out.empty{font:inherit;color:#555}
+
+/* controls */
+#presets button{flex:1 1 auto;padding-inline:10px}
+button,.pick span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 16px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;line-height:1.15;text-align:center;cursor:pointer}
+button:hover,.pick label:hover span{background:#fff3b8}
+button[aria-pressed=true],.pick input:checked+span{background:var(--ink);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+#copy{min-height:54px;padding-inline:28px;background:var(--yellow);font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.03em}
+#copy:hover:enabled{background:#fff}
+:focus-visible,.pick input:focus-visible+span{outline:4px solid #0b57d0;outline-offset:2px}
+#text:focus-visible{outline-offset:-2px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 36px;margin-top:22px}
+fieldset{margin:0;padding:0;border:0}
+legend,.lab{padding:0;margin-bottom:8px;font-size:19px}
+.pick,.row{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.hint{margin:8px 0 0;font-size:16px}
+.gap{margin-top:16px}
+#n{display:block;width:100%;height:44px;margin:0 0 4px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+#n::-webkit-slider-runnable-track{height:14px;border:3px solid var(--ink);border-radius:9px;background:linear-gradient(90deg,var(--red) var(--p,24%),#fff 0)}
+#n::-moz-range-track{height:8px;border:3px solid var(--ink);border-radius:9px;background:linear-gradient(90deg,var(--red) var(--p,24%),#fff 0)}
+#n::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border:0;border-radius:50%;background:var(--ink)}
+#n::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--ink)}
+
+.notes{background:var(--ink);color:#fff}
+.notes div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 36px}
+.notes h2{margin:0 0 4px;font:400 24px/1.1 Bangers,Impact,sans-serif;letter-spacing:.02em;color:var(--yellow)}
+.notes p{margin:0}
+
+@media(max-width:860px){.controls,.notes div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){
+  .strip{grid-template-columns:minmax(0,1fr)}
+  .panel{min-height:0;padding:14px}
+  .foot{height:140px;margin-bottom:-14px;padding-bottom:14px}
+  .cat{flex-basis:130px;height:134px;margin-bottom:-14px}
+  .balloon::after{left:64px}
+  #text{min-height:104px}
+  .doom .balloon{min-height:190px}
+}
+@media(prefers-reduced-motion:reduce){#ink path,.doom .cat .drip{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cat" viewBox="0 0 200 200" overflow="visible">
+    <g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M150 196C196 190 200 150 184 118" fill="none" stroke-width="25"/>
+      <path d="M150 196C196 190 200 150 184 118" fill="none" style="stroke:var(--fur)" stroke-width="15"/>
+      <path d="M42 206C42 158 68 138 100 138C132 138 158 158 158 206Z" style="fill:var(--fur)"/>
+      <path d="M78 206C76 176 86 162 100 162C114 162 124 176 122 206Z" style="fill:var(--belly)" stroke="none"/>
+      <path d="M34 95L36 26L74 50Q100 43 126 50L164 26L166 95C168 135 136 153 100 153C64 153 32 135 34 95Z" style="fill:var(--fur)"/>
+      <path d="M160 34L163.500 95C165 132 138 149 106 150.500C138 136 150 100 143 44Z" style="fill:var(--shade)" stroke="none"/>
+      <path d="M45 42L46 66L62 53ZM155 42L154 66L138 53Z" style="fill:var(--ear)" stroke="none"/>
+      <path d="M22 104L50 108M20 124L50 120M178 104L150 108M180 124L150 120" stroke-width="3.500"/>
+    </g>
+  </symbol>
+</svg>
+
+<main class="band">
+  <header>
+    <h1>Zalgo text generator</h1>
+    <p>Type in the first panel, copy from the second.</p>
+  </header>
+
+  <div class="strip">
+    <section class="panel calm" aria-label="Your text">
+      <div class="balloon"><textarea id="text" aria-label="Your text" placeholder="Type something normal…" spellcheck="false">He comes</textarea></div>
+      <div class="foot">
+        <svg class="cat" viewBox="0 0 200 200" preserveAspectRatio="xMinYMax meet" aria-hidden="true" style="--fur:#ff9a2e;--shade:#e8790c;--belly:#fff1d6;--ear:#ffc9b8">
+          <use href="#cat"/>
+          <ellipse cx="100" cy="120" rx="31" ry="21" fill="#fff1d6"/>
+          <g fill="#111"><ellipse cx="74" cy="92" rx="8" ry="11"/><ellipse cx="126" cy="92" rx="8" ry="11"/></g>
+          <g fill="#fff"><circle cx="77" cy="88" r="3"/><circle cx="129" cy="88" r="3"/></g>
+          <path d="M92 107H108L100 116Z" fill="#e2342b" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M100 116Q99 129 84 127M100 116Q101 129 116 127" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="acts">
+          <button type="button" id="clean" hidden>Remove glitch</button>
+          <button type="button" id="clear">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel doom" aria-label="Zalgo text">
+      <svg id="ink" viewBox="0 0 600 440" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="balloon"><div id="out"></div></div>
+      <div class="foot">
+        <svg class="cat" viewBox="0 0 200 200" preserveAspectRatio="xMinYMax meet" aria-hidden="true" style="--fur:#f4f1ea;--shade:#bdb8ae;--belly:#d9d4c9;--ear:#111">
+          <use href="#cat"/>
+          <g fill="#111">
+            <path class="drip" style="transform-origin:72px 96px" d="M58 96H86C86 118 81 122 80 158C79 168 74 168 73 158C72 136 69 134 67 142C65 148 62 146 62 138C62 118 58 114 58 96Z"/>
+            <path class="drip" style="transform-origin:128px 96px" d="M114 96H142C142 112 139 118 138 134C137 142 133 142 132 134C131 126 128 130 127 172C126 182 121 182 120 172C120 130 114 116 114 96Z"/>
+            <circle cx="72" cy="90" r="18"/><circle cx="128" cy="90" r="18"/>
+            <path d="M62 118Q100 134 138 118Q134 150 100 150Q66 150 62 118Z"/>
+          </g>
+          <path d="M66 121L74 132L81 125L90 136L100 127L110 136L119 125L126 132L134 121Q100 133 66 121Z" fill="#fff"/>
+          <g fill="#e2342b"><circle cx="74" cy="91" r="4.500"/><circle cx="126" cy="91" r="4.500"/></g>
+        </svg>
+        <div class="acts">
+          <button type="button" id="roll">Reroll</button>
+          <button type="button" id="copy">Copy text</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <div>
+      <label class="lab" for="n" style="display:block">Strength: <span id="nval">12</span></label>
+      <input type="range" id="n" min="1" max="50" value="12">
+      <div class="row" id="presets"></div>
+    </div>
+    <div>
+      <fieldset class="pick" id="zones"><legend>Marks go</legend>
+        <label><input type="checkbox" id="up" checked><span>Above</span></label>
+        <label><input type="checkbox" id="mid"><span>Through</span></label>
+        <label><input type="checkbox" id="down" checked><span>Below</span></label>
+      </fieldset>
+      <fieldset class="pick gap"><legend>Kind of marks</legend>
+        <label><input type="radio" name="kind" id="full" checked><span>All of them</span></label>
+        <label><input type="radio" name="kind" id="safe"><span>Phone-safe</span></label>
+      </fieldset>
+      <p class="hint" id="kindhint"></p>
+    </div>
+    <div>
+      <fieldset class="pick" id="fits"><legend>Make it fit</legend></fieldset>
+      <p class="hint" id="count"></p>
+      <p class="hint" id="msg" role="status"></p>
+    </div>
+  </div>
+</main>
+
+<section class="band notes" aria-label="Good to know"><div>
+  <article><h2>If a paste looks wrong</h2><p>Each app draws stacked marks its own way, and some trim them. Try Phone-safe marks or a lower strength.</p></article>
+  <article><h2>Keep key details plain</h2><p>Screen readers can stumble over the marks, so leave names, dates and links as normal text.</p></article>
+  <article><h2>Your words stay here</h2><p>The text is made inside this page and isn't sent anywhere. This browser remembers your last text and settings.</p></article>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- the marks: Unicode combining characters, by where they land ---------- */
+const span = s => s.split(' ').flatMap(p => {
+  const [a, b = a] = p.split('-').map(h => parseInt(h, 16));
+  return Array.from({length: b - a + 1}, (_, i) => String.fromCodePoint(a + i));
+});
+const ZONES = ['up', 'mid', 'down'];
+const MARKS = {
+  full: {
+    up: span('300-315 31a 31b 33d-33f 342 346 34a-34c 350-352 357 358 35b 35d 35e 360 361 363-36f'),
+    mid: span('334-338 489'),
+    down: span('316-319 31c-333 339-33c 345 347-349 34d 34e 353-356 359 35a 35c 35f 362')
+  },
+  safe: { // everyday accents, found in most system fonts
+    up: span('300-304 306-30c 30f 311'),
+    mid: span('335-338'),
+    down: span('323-328 32d 32e 330 331')
+  }
+};
+// Everything the generator can add (not the keycap mark U+20E3, which belongs to emoji).
+const GLITCH = /[\u0300-\u036f\u0488\u0489\u20d0-\u20e2\u20e4-\u20f0]/g;
+// Spaces, control characters and emoji are passed through untouched.
+const SKIP = /^[\s\p{C}]*$|\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u;
+
+/* ---------- generator ---------- */
+const seg = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
+const size = s => { let n = 0; for (const _ of s) n++; return n; };
+
+// Small seeded random source, so each letter keeps its marks until you reroll.
+const rng = a => () => {
+  a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
+const letterSeed = (seed, i, z) => Math.imul(seed ^ Math.imul(i + 1, 0x9E3779B1), 0x85EBCA6B) ^ Math.imul(z + 1, 0xC2B2AE35);
+
+// How many marks a letter gets. Never goes down as strength goes up.
+const amount = (n, u, v) => n >= 1 ? Math.max(1, Math.ceil(u * n)) : +(v < n);
+
+function zalgo(text, {n, zones, kind, seed, limit}) {
+  const letters = Array.from(seg.segment(text), s => s.segment);
+  const slots = [];
+  letters.forEach((g, i) => {
+    if (SKIP.test(g)) return;
+    ZONES.forEach((zone, z) => {
+      if (!zones[zone]) return;
+      const r = rng(letterSeed(seed, i, z));
+      slots.push({i, r, u: r(), v: r(), set: MARKS[kind][zone], k: zone === 'mid' ? 1 / 3 : 1});
+    });
+  });
+  const plain = size(text);
+  const total = m => slots.reduce((sum, s) => sum + amount(m * s.k, s.u, s.v), plain);
+
+  let use = n, thinned = false;
+  if (limit && total(n) > limit) {
+    let lo = 0, hi = n;
+    for (let j = 0; j < 24; j++) { const m = (lo + hi) / 2; total(m) > limit ? hi = m : lo = m; }
+    use = lo; thinned = true;
+  }
+  const out = letters.slice();
+  for (const s of slots) {
+    let add = '';
+    for (let c = amount(use * s.k, s.u, s.v); c > 0; c--) add += s.set[s.r() * s.set.length | 0];
+    out[s.i] += add;
+  }
+  return {letters: out, text: out.join(''), length: total(use), plain, thinned};
+}
+
+/* ---------- settings ---------- */
+const PRESETS = [['Faint', 2], ['Eerie', 8], ['Cursed', 20], ['He comes', 50]];
+const FITS = [['any', 'Any length', 0], ['x', 'X post, 280', 280, 'an X post'], ['discord', 'Discord, 2,000', 2000, 'a Discord message'], ['bio', 'Instagram bio, 150', 150, 'an Instagram bio']];
+const PREVIEW = 400;
+const KEY = 'zalgo-text-v1';
+const num = n => n.toLocaleString('en');
+const newSeed = () => Math.random() * 2 ** 32 | 0;
+let seed = newSeed(), result;
+
+$('presets').innerHTML = PRESETS.map(([t, n]) => `<button type="button" data-n="${n}">${t}</button>`).join('');
+$('fits').insertAdjacentHTML('beforeend', FITS.map(([id, t], i) => `<label><input type="radio" name="fit" id="fit-${id}"${i ? '' : ' checked'}><span>${t}</span></label>`).join(''));
+
+const state = () => ({
+  text: $('text').value, n: +$('n').value, seed,
+  up: $('up').checked, mid: $('mid').checked, down: $('down').checked,
+  kind: $('safe').checked ? 'safe' : 'full',
+  fit: FITS.find(([id]) => $('fit-' + id).checked)[0]
+});
+function restore(s) {
+  if (!s || typeof s.text !== 'string') return;
+  $('text').value = s.text;
+  if (s.n >= 1 && s.n <= 50) $('n').value = s.n;
+  for (const z of ZONES) $(z).checked = !!s[z];
+  $(s.kind === 'safe' ? 'safe' : 'full').checked = true;
+  if (FITS.some(([id]) => id === s.fit)) $('fit-' + s.fit).checked = true;
+  if (Number.isInteger(s.seed)) seed = s.seed;
+}
+
+/* ---------- drawing ---------- */
+function render() {
+  const s = state();
+  const [, , limit, where] = FITS.find(([id]) => id === s.fit);
+  result = zalgo(s.text, {n: s.n, zones: s, kind: s.kind, seed, limit});
+
+  const empty = !s.text.trim(), count = result.letters.length, cut = count > PREVIEW;
+  const o = $('out');
+  o.textContent = empty ? 'Nothing to corrupt yet.' : result.letters.slice(0, PREVIEW).join('') + (cut ? '…' : '');
+  o.className = empty ? 'empty' : '';
+  o.style.fontSize = empty ? '' : count <= 12 ? 'clamp(40px,6vw,68px)' : count <= 36 ? 'clamp(30px,4vw,46px)' : count <= 120 ? '28px' : '20px';
+
+  $('nval').textContent = s.n;
+  $('n').style.setProperty('--p', (s.n - 1) / 49 * 100 + '%');
+  document.documentElement.style.setProperty('--k', (.2 + .8 * Math.sqrt(s.n / 50)).toFixed(3));
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', +b.dataset.n === s.n);
+
+  $('kindhint').textContent = !(s.up || s.mid || s.down) ? 'Pick at least one place for the marks.'
+    : s.kind === 'safe' ? 'Only everyday accents, which most phones can draw.' : 'The full set, including rare marks some phones show as boxes.';
+  $('count').textContent = empty ? ''
+    : limit && result.plain > limit ? `Your text alone is ${num(result.plain)} characters, too long for ${where}.`
+    : `${num(result.length)}${limit ? ' of ' + num(limit) : ''} characters.${result.thinned ? ' Marks thinned out to fit.' : ''}${cut ? ` Showing the first ${PREVIEW} letters; Copy takes everything.` : ''}`;
+
+  $('copy').disabled = $('roll').disabled = empty;
+  $('clear').disabled = !s.text;
+  $('clean').hidden = s.text.replace(GLITCH, '') === s.text;
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
+}
+
+// Black ink creeping in from the edges of the second panel; CSS scales it with strength.
+function drawInk() {
+  const r = rng(7), W = 600, H = 440, roots = [];
+  for (let x = 10; x < W; x += 46) roots.push([x, H + 6, -90], [x, -6, 90]);
+  for (let y = 30; y < H; y += 50) roots.push([-6, y, 0], [W + 6, y, 180]);
+  $('ink').innerHTML = roots.map(([x0, y0, deg]) => {
+    const side = x0 < 0 || x0 > W, len = (side ? 60 : y0 < 0 ? 50 : 150) + r() * (side ? 90 : y0 < 0 ? 70 : 170);
+    const wide = 15 + r() * 13, bend = r() * 6, curl = (r() - .5) * 2.6, N = 22, L = [], R = [];
+    let x = x0, y = y0, a = deg * Math.PI / 180;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, w = wide * (1 - t) ** 2.4 + 4.5 * (1 - t) + (i < N ? 1 : 0);
+      L.push([x - Math.sin(a) * w, y + Math.cos(a) * w]);
+      R.unshift([x + Math.sin(a) * w, y - Math.cos(a) * w]);
+      a += Math.sin(t * 8 + bend) * .17 + curl * t * 2 / N;
+      x += Math.cos(a) * len / N; y += Math.sin(a) * len / N;
+    }
+    const pts = [...L, ...R], f = v => v.toFixed(1);
+    const d = pts.slice(1).map(([px, py], i) => `Q${f(pts[i][0])} ${f(pts[i][1])} ${f((pts[i][0] + px) / 2)} ${f((pts[i][1] + py) / 2)}`).join('');
+    return `<path fill="#111" style="transform-origin:${x0}px ${y0}px" d="M${f(pts[0][0])} ${f(pts[0][1])}${d}Z"/>`;
+  }).join('');
+}
+
+/* ---------- actions ---------- */
+let timer;
+function say(t) { $('msg').textContent = t; clearTimeout(timer); timer = setTimeout(() => $('msg').textContent = '', 4000); }
+
+// Goes through the browser's own editing, so Ctrl+Z brings the text back.
+function setText(v) {
+  const t = $('text');
+  t.focus(); t.select();
+  if (!document.execCommand(v ? 'insertText' : 'delete', false, v) || t.value !== v) t.value = v;
+  render();
+}
+async function copy() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(result.text); ok = true; }
+  catch {
+    const t = document.createElement('textarea');
+    t.value = result.text; t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch {}
+    t.remove(); $('copy').focus();
+  }
+  $('copy').textContent = ok ? 'Copied' : 'Copy text';
+  if (ok) setTimeout(() => $('copy').textContent = 'Copy text', 1600);
+  say(ok ? 'Copied. Paste it anywhere.' : 'The browser blocked copying. Select the text in the second panel and press Ctrl+C.');
+}
+
+$('text').addEventListener('input', render);
+$('n').addEventListener('input', render);
+document.querySelector('.controls').addEventListener('change', render);
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('n').value = b.dataset.n; render(); } });
+$('roll').addEventListener('click', () => { seed = newSeed(); render(); });
+$('copy').addEventListener('click', copy);
+$('clear').addEventListener('click', () => setText(''));
+$('clean').addEventListener('click', () => { setText($('text').value.replace(GLITCH, '')); say('Marks removed from your text.'); });
+
+/* ---------- start ---------- */
+drawInk();
+try { restore(JSON.parse(localStorage.getItem(KEY))); } catch {}
+render();
+const hot = window.claude?.hot;
+hot?.snapshot?.(state);
+hot?.ready?.(d => { if (d?.text !== undefined) { restore(d); render(); } });
+}
+</script>
+</body>
+</html>
